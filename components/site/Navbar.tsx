@@ -138,7 +138,7 @@ export function SiteNavbar() {
                   {link.label}
                 </Link>
               ))}
-              <a href="/site-routes/contact"
+              <a href="/site-routes/Contact"
                 onClick={() => setMenuOpen(false)}
                 className="mt-4 rounded-xl bg-white px-4 py-3.5 text-center text-lg font-bold text-black">
                 Hire Me
