@@ -263,7 +263,7 @@ export default function HomePage() {
 
             <div className="flex items-center gap-4">
               <MagneticBtn
-                href="/site-routes/projects"
+                href="/site-routes/Projects"
                 className="bg-site-accent text-black hover:bg-white"
               >
                 View Work
