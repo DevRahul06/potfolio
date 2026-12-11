@@ -17,9 +17,9 @@ import { toPlainText } from "@/lib/text";
 import { format } from "date-fns";
 import { ArrowUpRight, Download } from "lucide-react";
 
-function Section({ className = "", children }: { className?: string; children: React.ReactNode }) {
+function Section({ id, className = "", children }: { id?: string; className?: string; children: React.ReactNode }) {
   const ref = useScrollReveal();
-  return <section ref={ref} className={`relative ${className}`}>{children}</section>;
+  return <section id={id} ref={ref} className={`relative ${className}`}>{children}</section>;
 }
 
 export default function AboutPage() {

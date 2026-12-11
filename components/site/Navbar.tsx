@@ -7,11 +7,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Projects", href: "/projects" },
-  { label: "Blogs", href: "/blogs" },
-  { label: "Contact", href: "/contact" },
+  { label: "Home", href: "/", number: "01" },
+  { label: "About", href: "/about", number: "02" },
+  { label: "Projects", href: "/projects", number: "03" },
+  { label: "Blogs", href: "/blogs", number: "04" },
+  { label: "Contact", href: "/contact", number: "05" },
 ];
 
 function isCurrentPath(pathname: string, href: string) {
