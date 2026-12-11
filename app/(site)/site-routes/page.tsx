@@ -1,13 +1,11 @@
 "use client";
 import { PortfolioImage } from "@/components/PortfolioImage";
+import { SectionEyebrow, siteSectionTitleClass } from "@/components/site/SectionTitle";
+import { SkillGrid } from "@/components/site/SkillGrid";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  motion,
-  useScroll,
-  useTransform,
-} from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   useGetPortfolioUserQuery,
   useGetAllProjectsQuery,
@@ -16,6 +14,7 @@ import {
   useGetAllTimelinesQuery,
 } from "@/store/api/portfolioApi";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { toExcerpt, toPlainText } from "@/lib/text";
 import { format } from "date-fns";
 import {
   ArrowUpRight,
@@ -25,7 +24,31 @@ import {
 } from "lucide-react";
 import { FaGithub, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
 
-const ROLES = ["FrontEnd Developer", "Web Designer", "UI/UX Enthusiast"];
+const ROLES = ["Frontend Developer", "Web Designer", "UI/UX Enthusiast"];
+
+function CoverImage({ src, alt, title, kind }: { src?: string; alt: string; title: string; kind: "project" | "article" | "profile" }) {
+  const [failed, setFailed] = useState(false);
+  const initials = title.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || (kind === "article" ? "A" : "P");
+  const previewLabel = kind === "profile" ? "Frontend developer" : `${kind} preview`;
+
+  if (!src || failed) {
+    return (
+      <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,rgba(221,255,74,0.12),transparent_65%),linear-gradient(135deg,#151713,#0b0b0b)]">
+        <span aria-hidden="true" className="font-space-grotesk-light text-5xl font-semibold tracking-tight text-site-accent/70">{initials}</span>
+        <span className="mt-2 text-[10px] font-poppins-medium uppercase tracking-[0.18em] text-zinc-400">{previewLabel}</span>
+      </div>
+    );
+  }
+
+  return (
+    <PortfolioImage
+      src={src}
+      alt={alt}
+      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+      onError={() => setFailed(true)}
+    />
+  );
+}
 
 // ─── Section wrapper with reveal ───────────────────────────────────────────
 function Section({
@@ -46,17 +69,6 @@ function Section({
 }
 
 // ─── Section label ──────────────────────────────────────────────────────────
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <div data-reveal className="mb-5 flex items-center gap-3">
-      <span className="h-px w-8 bg-site-accent" />
-      <span className="font-mono text-xs font-medium uppercase tracking-widest text-site-accent">
-        {children}
-      </span>
-    </div>
-  );
-}
-
 // ─── Magnetic button ────────────────────────────────────────────────────────
 function MagneticBtn({
   children,
@@ -97,16 +109,20 @@ function MagneticBtn({
 // ─── HOME PAGE ──────────────────────────────────────────────────────────────
 export default function HomePage() {
   const { data: userData } = useGetPortfolioUserQuery();
-  const { data: projectData } = useGetAllProjectsQuery();
-  const { data: blogData } = useGetAllBlogsQuery();
-  const { data: skillData } = useGetAllSkillsQuery();
+  const { data: projectData, isLoading: projectsLoading } = useGetAllProjectsQuery();
+  const { data: blogData, isLoading: blogsLoading } = useGetAllBlogsQuery();
+  const { data: skillData, isLoading: skillsLoading } = useGetAllSkillsQuery();
   const { data: tlData } = useGetAllTimelinesQuery();
+  const prefersReducedMotion = useReducedMotion() ?? false;
 
   const user = userData?.user;
   const projects = projectData?.projects ?? [];
   const blogs = blogData?.blogs ?? [];
   const skills = skillData?.skills ?? [];
   const timelines = tlData?.timelines ?? [];
+  const projectSignatures = new Set<string>();
+  const aboutText = toPlainText(user?.aboutMe);
+  const profileText = toPlainText(user?.description);
 
   // Hero parallax
   const heroRef = useRef<HTMLDivElement>(null);
@@ -123,6 +139,8 @@ export default function HomePage() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (prefersReducedMotion) return;
+
     const target = ROLES[roleIdx];
     if (!deleting && displayed.length < target.length) {
       const t = setTimeout(
@@ -147,15 +165,22 @@ export default function HomePage() {
       }, 35);
       return () => clearTimeout(t);
     }
-  }, [displayed, deleting, roleIdx]);
+  }, [displayed, deleting, roleIdx, prefersReducedMotion]);
 
   // Sorted data
-  const featuredProjects = [...projects]
+  const uniqueProjects = [...projects]
     .sort(
       (a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     )
-    .slice(0, 3);
+    .filter((project) => {
+      const stack = [...(project.techStack ?? [])].map((technology) => technology.trim().toLowerCase()).sort().join(",");
+      const signature = `${project.title.trim().toLowerCase()}|${toPlainText(project.description).toLowerCase()}|${stack}`;
+      if (projectSignatures.has(signature)) return false;
+      projectSignatures.add(signature);
+      return true;
+    });
+  const featuredProjects = uniqueProjects.slice(0, 3);
   const featuredBlogs = [...blogs]
     .sort(
       (a, b) =>
@@ -184,9 +209,10 @@ export default function HomePage() {
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-150 w-150 -translate-x-1/2 -translate-y-1/2 rounded-full bg-site-accent/4 blur-[120px]" />
 
         <motion.div
-          style={{ y: heroY, opacity: heroOpacity }}
-          className="relative mx-auto w-full max-w-7xl px-6 md:px-10"
+          style={{ y: prefersReducedMotion ? "0%" : heroY, opacity: prefersReducedMotion ? 1 : heroOpacity }}
+          className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-6 md:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.75fr)] lg:gap-8 xl:gap-16"
         >
+          <div className="min-w-0">
           {/* Available badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -198,7 +224,7 @@ export default function HomePage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
             </span>
-            <span className="font-mono text-xs text-zinc-400">
+            <span className="font-poppins-regular text-xs text-zinc-300">
               Available for work
             </span>
           </motion.div>
@@ -213,7 +239,7 @@ export default function HomePage() {
                 duration: 0.9,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="font-clash text-[clamp(52px,10vw,130px)] font-bold leading-[0.9] tracking-[-0.04em] text-white"
+            className="font-space-grotesk-light text-[clamp(52px,10vw,130px)] font-bold leading-[0.9] tracking-[-0.04em] text-white"
             >
               {user?.fullName?.split(" ")[0] ?? "Your"}
             </motion.h1>
@@ -227,7 +253,7 @@ export default function HomePage() {
                 duration: 0.9,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="font-clash text-[clamp(52px,10vw,130px)] font-bold leading-[0.9] tracking-[-0.04em]"
+            className="font-space-grotesk-light text-[clamp(52px,10vw,130px)] font-bold leading-[0.9] tracking-[-0.04em]"
               style={{ color: "var(--site-accent)" }}
             >
               {user?.fullName?.split(" ").slice(1).join(" ") ?? "Name"}
@@ -242,8 +268,8 @@ export default function HomePage() {
             className="mt-6 flex items-center gap-3"
           >
             <span className="h-px w-12 bg-site-accent" />
-            <span className="font-mono text-sm text-zinc-400">
-              {displayed}
+            <span className="font-poppins-regular text-sm text-zinc-400">
+              {prefersReducedMotion ? ROLES[0] : displayed}
               <span className="animate-pulse text-site-accent">|</span>
             </span>
           </motion.div>
@@ -253,14 +279,14 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.8, duration: 0.7 }}
-            className="mt-10 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between"
+            className="mt-8 flex flex-col gap-6"
           >
-            <p className="max-w-md text-base leading-relaxed text-zinc-500">
-              {user?.aboutMe ??
+            <p className="max-w-lg text-base leading-relaxed text-zinc-300">
+              {aboutText ||
                 "I craft high-performance web applications with clean code and intuitive interfaces. Turning complex problems into elegant solutions."}
             </p>
 
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3">
               <MagneticBtn
                 href="/projects"
                 className="bg-site-accent text-black hover:bg-white"
@@ -282,21 +308,35 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1, duration: 0.6 }}
-            className="mt-20 grid grid-cols-3 gap-8 border-t border-white/6 pt-10 sm:grid-cols-3 md:flex md:gap-16"
+            className="mt-14 grid grid-cols-3 gap-6 border-t border-white/8 pt-8 sm:gap-10 md:flex md:gap-14"
           >
             {[
-              { value: `${projects.length}+`, label: "Projects Built" },
-              { value: `${skills.length}+`, label: "Technologies" },
-              { value: `${blogs.length}+`, label: "Blog Posts" },
+              { value: projectsLoading ? null : uniqueProjects.length, label: "Projects Built" },
+              { value: skillsLoading ? null : skills.length, label: "Technologies" },
+              { value: blogsLoading ? null : blogs.length, label: "Blog Posts" },
             ].map(({ value, label }) => (
               <div key={label}>
-                <p className="font-clash text-3xl font-bold text-white md:text-4xl">
-                  {value}
+                <p className="font-space-grotesk-light text-3xl font-bold tabular-nums text-white md:text-4xl">
+                  {value ?? <span className="inline-block h-8 w-8 animate-pulse rounded bg-white/10 align-middle" aria-label="Loading count" />}
                 </p>
-                <p className="mt-1 text-xs text-zinc-600">{label}</p>
+                <p className="mt-1 text-xs text-zinc-400">{label}</p>
               </div>
             ))}
           </motion.div>
+          </div>
+
+          <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-[360px] lg:block">
+            <div className="pointer-events-none absolute -inset-8 rounded-full bg-site-accent/10 blur-3xl" />
+            <div className="group relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-white/10 bg-[#10110d] shadow-[0_30px_100px_rgba(0,0,0,0.45)]">
+              <CoverImage src={user?.avatar?.url} alt="" title={user?.fullName ?? "Rahul Chavda"} kind="profile" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/10" />
+              <div className="absolute inset-x-0 bottom-0 p-6">
+                <p className="text-[10px] font-poppins-semibold uppercase tracking-[0.2em] text-site-accent">Portfolio · {new Date().getFullYear()}</p>
+                <p className="mt-2 font-space-grotesk-light text-xl font-semibold text-white">{user?.post ?? "Frontend Developer"}</p>
+              </div>
+              <div className="pointer-events-none absolute inset-4 rounded-[1.4rem] border border-white/15" />
+            </div>
+          </div>
         </motion.div>
 
         {/* Scroll indicator */}
@@ -307,12 +347,12 @@ export default function HomePage() {
           className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
         >
           <motion.div
-            animate={{ y: [0, 8, 0] }}
+            animate={prefersReducedMotion ? undefined : { y: [0, 8, 0] }}
             transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
           >
-            <ArrowDown className="h-4 w-4 text-zinc-600" />
+            <ArrowDown className="h-4 w-4 text-zinc-400" />
           </motion.div>
-          <span className="font-mono text-[10px] tracking-widest text-zinc-700">
+          <span className="font-poppins-medium text-[10px] tracking-widest text-zinc-400">
             SCROLL
           </span>
         </motion.div>
@@ -342,19 +382,19 @@ export default function HomePage() {
       {/* ══════════════════════════════════════════════════════════════════ */}
       <Section id="skills" className="py-32 px-6 md:px-10">
         <div className="mx-auto max-w-7xl">
-          <SectionLabel>Skills & Tech</SectionLabel>
+          <SectionEyebrow>Skills & Tech</SectionEyebrow>
 
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <h2
               data-reveal
-              className="font-clash text-[clamp(36px,5vw,64px)] font-bold leading-tight tracking-tight text-white"
+              className={siteSectionTitleClass}
             >
               Technologies <br />
               I work with
             </h2>
             <p
               data-reveal="right"
-              className="max-w-xs text-sm text-zinc-500 md:text-right"
+              className="max-w-xs text-sm text-zinc-400 md:text-right"
             >
               A curated toolkit built over years of shipping production-grade
               applications.
@@ -362,52 +402,7 @@ export default function HomePage() {
           </div>
 
           {skills.length > 0 ? (
-            <div className="stagger mt-16 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-              {skills.map((skill) => (
-                <motion.div
-                  key={skill._id}
-                  data-reveal="scale"
-                  whileHover={{ y: -4, borderColor: "rgba(226,255,93,0.3)" }}
-                  className="card-shine group flex flex-col items-center gap-3 rounded-2xl border border-white/6 bg-white/2 p-5 text-center transition-colors"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white/6">
-                    {skill.svg?.url ? (
-                      <PortfolioImage
-                        src={skill.svg.url}
-                        alt={skill.title}
-                        className="h-8 w-8 object-contain"
-                      />
-                    ) : (
-                      <span className="text-lg font-bold text-zinc-400">
-                        {skill.title.charAt(0)}
-                      </span>
-                    )}
-                  </div>
-                  <span className="text-xs font-semibold text-zinc-300">
-                    {skill.title}
-                  </span>
-                  {skill.proficiency && (
-                    <div className="w-full">
-                      <div className="h-0.5 w-full overflow-hidden rounded-full bg-white/6">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          whileInView={{
-                            width: `${Math.min(Number(skill.proficiency), 100)}%`,
-                          }}
-                          viewport={{ once: true }}
-                          transition={{
-                            duration: 1,
-                            delay: 0.3,
-                            ease: "easeOut",
-                          }}
-                          className="h-full rounded-full bg-site-accent"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              ))}
-            </div>
+            <div className="mt-12"><SkillGrid skills={skills} /></div>
           ) : (
             /* Fallback skeleton grid if no skills yet */
             <div className="mt-16 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -424,7 +419,7 @@ export default function HomePage() {
                   className="flex flex-col items-center gap-3 rounded-2xl border border-white/6 bg-white/2 p-5 text-center"
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/6">
-                    <span className="text-lg font-bold text-zinc-500">
+                    <span className="text-lg font-bold text-zinc-400">
                       {s.charAt(0)}
                     </span>
                   </div>
@@ -445,10 +440,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex items-end justify-between mb-16">
             <div>
-              <SectionLabel>Selected Work</SectionLabel>
+              <SectionEyebrow>Selected Work</SectionEyebrow>
               <h2
                 data-reveal
-                className="font-clash text-[clamp(36px,5vw,64px)] font-bold leading-tight tracking-tight text-white"
+                className={siteSectionTitleClass}
               >
                 Projects that
                 <br />
@@ -458,7 +453,7 @@ export default function HomePage() {
             <Link
               href="/projects"
               data-reveal="right"
-              className="hidden items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-white md:flex"
+              className="hidden items-center gap-2 text-sm font-medium text-zinc-400 transition-colors hover:text-white md:flex"
             >
               All Projects <ChevronRight className="h-4 w-4" />
             </Link>
@@ -475,19 +470,7 @@ export default function HomePage() {
               >
                 {/* Image */}
                 <div className="relative h-52 overflow-hidden bg-white/3">
-                  {project.images?.url ? (
-                    <PortfolioImage
-                      src={project.images.url}
-                      alt={project.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-zinc-800">
-                      <span className="font-clash text-6xl font-bold">
-                        {i + 1}
-                      </span>
-                    </div>
-                  )}
+                  <CoverImage src={project.images?.url} alt={project.title} title={project.title || `Project ${i + 1}`} kind="project" />
                   <div className="absolute inset-0 bg-linear-to-t from-[#0e0e0e] via-transparent to-transparent" />
                 </div>
 
@@ -496,7 +479,7 @@ export default function HomePage() {
                     {project.techStack?.slice(0, 3).map((t) => (
                       <span
                         key={t}
-                        className="rounded-full border border-white/8 bg-white/4 px-2.5 py-0.5 text-[10px] font-medium text-zinc-500"
+                        className="rounded-full border border-white/10 bg-white/4 px-2.5 py-0.5 text-[10px] font-medium text-zinc-300"
                       >
                         {t}
                       </span>
@@ -506,8 +489,8 @@ export default function HomePage() {
                   <h3 className="font-clash text-xl font-bold text-white">
                     {project.title}
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-zinc-500 line-clamp-2">
-                    {project.description}
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-zinc-300">
+                    {toExcerpt(project.description)}
                   </p>
 
                   <div className="mt-5 flex items-center justify-between">
@@ -517,7 +500,7 @@ export default function HomePage() {
                           href={project.GitLink}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1.5 text-xs text-zinc-600 transition-colors hover:text-white"
+                          className="flex items-center gap-1.5 text-xs text-zinc-400 transition-colors hover:text-white"
                         >
                           <FaGithub className="h-3.5 w-3.5" /> Code
                         </a>
@@ -527,7 +510,7 @@ export default function HomePage() {
                           href={project.liveLink}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1.5 text-xs text-zinc-600 transition-colors hover:text-white"
+                          className="flex items-center gap-1.5 text-xs text-zinc-400 transition-colors hover:text-white"
                         >
                           <ExternalLink className="h-3.5 w-3.5" /> Live
                         </a>
@@ -535,7 +518,7 @@ export default function HomePage() {
                     </div>
                     <Link
                       href={`/projects/${project._id}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/8 text-zinc-600 transition-all hover:border-site-accent hover:text-site-accent"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/8 text-zinc-400 transition-all hover:border-site-accent hover:text-site-accent"
                     >
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
@@ -563,10 +546,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex items-end justify-between mb-16">
             <div>
-              <SectionLabel>Writing</SectionLabel>
+              <SectionEyebrow>Writing</SectionEyebrow>
               <h2
                 data-reveal
-                className="font-clash text-[clamp(36px,5vw,64px)] font-bold leading-tight tracking-tight text-white"
+                className={siteSectionTitleClass}
               >
                 Thoughts &<br />
                 Articles
@@ -575,7 +558,7 @@ export default function HomePage() {
             <Link
               href="/blogs"
               data-reveal="right"
-              className="hidden items-center gap-2 text-sm font-medium text-zinc-500 hover:text-white md:flex"
+              className="hidden items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white md:flex"
             >
               All Posts <ChevronRight className="h-4 w-4" />
             </Link>
@@ -591,19 +574,7 @@ export default function HomePage() {
               >
                 {/* Cover */}
                 <div className="relative h-44 overflow-hidden bg-white/2">
-                  {blog.blogImage?.url ? (
-                    <PortfolioImage
-                      src={blog.blogImage.url}
-                      alt={blog.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-zinc-800">
-                      <span className="font-clash text-4xl font-bold text-zinc-800">
-                        B
-                      </span>
-                    </div>
-                  )}
+                  <CoverImage src={blog.blogImage?.url} alt={blog.title} title={blog.title} kind="article" />
                   {blog.tag && (
                     <span className="absolute left-4 top-4 rounded-full bg-site-accent px-3 py-0.5 text-[10px] font-bold text-black">
                       {blog.tag}
@@ -612,7 +583,7 @@ export default function HomePage() {
                 </div>
 
                 <div className="p-5">
-                  <p className="font-mono text-[10px] text-zinc-600">
+                  <p className="font-poppins-regular text-[10px] text-zinc-400">
                     {blog.Postdate
                       ? format(new Date(blog.Postdate), "dd MMM yyyy")
                       : ""}
@@ -621,12 +592,12 @@ export default function HomePage() {
                   <h3 className="mt-2 font-clash text-lg font-bold text-white line-clamp-2">
                     {blog.title}
                   </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-600 line-clamp-3">
-                    {blog.description}
+                  <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-zinc-300">
+                    {toExcerpt(blog.description)}
                   </p>
                   <Link
                     href={`/blogs/${blog._id}`}
-                    className="mt-4 flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-site-accent transition-colors"
+                    className="mt-4 flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-site-accent transition-colors"
                   >
                     Read more <ArrowUpRight className="h-3 w-3" />
                   </Link>
@@ -644,27 +615,18 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-16 md:grid-cols-2 md:items-center">
           {/* Image side */}
           <div data-reveal="left" className="relative">
-            {user?.avatar?.url ? (
-              <div className="relative overflow-hidden rounded-3xl">
-                <PortfolioImage
-                  src={user.avatar.url}
-                  alt={user.fullName}
-                  className="aspect-4/5 w-full object-cover"
-                />
-                {/* Accent border */}
-                <div className="absolute inset-0 rounded-3xl ring-1 ring-white/8" />
-              </div>
-            ) : (
-              <div className="aspect-4/5 w-full rounded-3xl border border-white/6 bg-white/2" />
-            )}
+            <div className="group relative aspect-4/5 overflow-hidden rounded-3xl border border-white/8 bg-[#10110d]">
+              <CoverImage src={user?.avatar?.url} alt={user?.fullName ?? ""} title={user?.fullName ?? "Rahul Chavda"} kind="profile" />
+              <div className="absolute inset-0 rounded-3xl ring-1 ring-white/8" />
+            </div>
 
             {/* Floating card */}
             <motion.div
-              animate={{ y: [0, -10, 0] }}
+              animate={prefersReducedMotion ? undefined : { y: [0, -10, 0] }}
               transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
               className="absolute -bottom-6 -right-6 rounded-2xl border border-white/8 bg-[#111] p-5 shadow-2xl"
             >
-              <p className="font-mono text-[10px] text-zinc-500 mb-1">
+              <p className="font-poppins-regular text-[10px] text-zinc-400 mb-1">
                 Currently
               </p>
               <p className="text-sm font-semibold text-white">
@@ -679,10 +641,10 @@ export default function HomePage() {
 
           {/* Text side */}
           <div>
-            <SectionLabel>About Me</SectionLabel>
+            <SectionEyebrow>About Me</SectionEyebrow>
             <h2
               data-reveal
-              className="font-clash text-[clamp(36px,4vw,56px)] font-bold leading-tight tracking-tight text-white"
+              className={siteSectionTitleClass}
             >
               Crafting digital
               <br />
@@ -692,17 +654,17 @@ export default function HomePage() {
             </h2>
             <p
               data-reveal
-              className="mt-6 text-base leading-relaxed text-zinc-500"
+              className="mt-6 text-base leading-relaxed text-zinc-400"
             >
-              {user?.aboutMe ??
+            {aboutText ||
                 "I'm a passionate developer who loves building beautiful, functional things for the web. When I'm not coding, you'll find me exploring new technologies and contributing to open source."}
             </p>
-            {user?.description && (
+            {profileText && profileText !== aboutText && (
               <p
                 data-reveal
-                className="mt-4 text-sm leading-relaxed text-zinc-600"
+                className="mt-4 text-sm leading-relaxed text-zinc-400"
               >
-                {user.description}
+                {profileText}
               </p>
             )}
 
@@ -718,7 +680,7 @@ export default function HomePage() {
                   href={user.resume.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm font-medium text-zinc-500 underline underline-offset-4 hover:text-white transition-colors"
+                  className="text-sm font-medium text-zinc-400 underline underline-offset-4 hover:text-white transition-colors"
                 >
                   Download CV
                 </a>
@@ -733,10 +695,10 @@ export default function HomePage() {
       {/* ══════════════════════════════════════════════════════════════════ */}
       <Section id="timeline" className="py-32 px-6 md:px-10">
         <div className="mx-auto max-w-7xl">
-          <SectionLabel>Journey</SectionLabel>
+          <SectionEyebrow>Journey</SectionEyebrow>
           <h2
             data-reveal
-            className="font-clash text-[clamp(36px,5vw,64px)] font-bold leading-tight tracking-tight text-white mb-16"
+            className={`${siteSectionTitleClass} mb-16`}
           >
             Career Timeline
           </h2>
@@ -756,7 +718,7 @@ export default function HomePage() {
                   className={`w-full md:w-[calc(50%-2rem)] ${i % 2 === 0 ? "md:pr-8 pl-8 md:pl-0" : "md:pl-8 pl-8"}`}
                 >
                   <div className="rounded-2xl border border-white/6 bg-[#0e0e0e] p-6 transition-colors hover:border-site-accent/20">
-                    <p className="font-mono text-xs text-site-accent">
+                    <p className="font-poppins-regular text-xs text-site-accent">
                       {format(new Date(item.timeline.from), "MMM yyyy")}
                       {" – "}
                       {item.timeline.to
@@ -767,8 +729,8 @@ export default function HomePage() {
                       {item.title}
                     </h3>
                     {item.description && (
-                      <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-                        {item.description}
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-400">
+                        {toPlainText(item.description)}
                       </p>
                     )}
                   </div>
@@ -789,11 +751,11 @@ export default function HomePage() {
       {/* ══════════════════════════════════════════════════════════════════ */}
       <Section id="contact" className="py-32 px-6 md:px-10 bg-[#0a0a0a]">
         <div className="mx-auto max-w-5xl text-center">
-          <SectionLabel>Contact</SectionLabel>
+          <SectionEyebrow>Contact</SectionEyebrow>
 
           <h2
             data-reveal
-            className="font-clash text-[clamp(48px,8vw,100px)] font-bold leading-[0.9] tracking-[-0.04em] text-white"
+            className="font-space-grotesk-light text-[clamp(48px,8vw,100px)] font-bold leading-[0.94] tracking-[-0.045em] text-white"
           >
             Let&apos;s build
             <br />
@@ -804,7 +766,7 @@ export default function HomePage() {
 
           <p
             data-reveal
-            className="mx-auto mt-8 max-w-md text-base text-zinc-500"
+            className="mx-auto mt-8 max-w-md text-base text-zinc-400"
           >
             Have a project in mind, an opportunity, or just want to say hi? My
             inbox is always open.
@@ -823,7 +785,7 @@ export default function HomePage() {
             {user?.email && (
               <a
                 href={`mailto:${user.email}`}
-                className="font-mono text-sm text-zinc-500 underline underline-offset-4 hover:text-white transition-colors"
+                className="font-poppins-regular text-sm text-zinc-400 underline underline-offset-4 hover:text-white transition-colors"
               >
                 {user.email}
               </a>
@@ -853,7 +815,7 @@ export default function HomePage() {
                     target="_blank"
                     rel="noreferrer"
                     whileHover={{ y: -3 }}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/8 text-zinc-500 transition-colors hover:border-white/20 hover:text-white"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/8 text-zinc-400 transition-colors hover:border-white/20 hover:text-white"
                   >
                     <Icon className="h-4 w-4" />
                   </motion.a>

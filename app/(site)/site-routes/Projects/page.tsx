@@ -1,11 +1,13 @@
 "use client";
 import { PortfolioImage } from "@/components/PortfolioImage";
+import { SectionEyebrow, sitePageTitleClass } from "@/components/site/SectionTitle";
 
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGetAllProjectsQuery } from "@/store/api/portfolioApi";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { toExcerpt, toPlainText } from "@/lib/text";
 import { ExternalLink, ArrowUpRight, Search } from "lucide-react";
 
 function Section({ className = "", children }: { className?: string; children: React.ReactNode }) {
@@ -25,7 +27,7 @@ export default function ProjectsPage() {
 
   const filtered = projects.filter((p) => {
     const matchSearch = p.title.toLowerCase().includes(search.toLowerCase()) ||
-      p.description?.toLowerCase().includes(search.toLowerCase()) ||
+      toPlainText(p.description).toLowerCase().includes(search.toLowerCase()) ||
       p.techStack?.some((t) => t.toLowerCase().includes(search.toLowerCase()));
     const matchFilter = activeFilter === "All" || p.techStack?.includes(activeFilter);
     return matchSearch && matchFilter;
@@ -38,11 +40,8 @@ export default function ProjectsPage() {
         <div className="mx-auto max-w-7xl">
           <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-px w-8 bg-site-accent" />
-              <span className="font-mono text-xs uppercase tracking-widest text-site-accent">Work</span>
-            </div>
-            <h1 className="font-clash text-[clamp(48px,8vw,96px)] font-bold leading-[0.9] tracking-[-0.04em] text-white">
+            <SectionEyebrow>Work</SectionEyebrow>
+            <h1 className={sitePageTitleClass}>
               All Projects
             </h1>
             <p className="mt-6 max-w-lg text-base text-zinc-500">
@@ -138,9 +137,9 @@ export default function ProjectsPage() {
                       </div>
 
                       <h3 className="font-clash text-xl font-bold text-white">{project.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-zinc-500 line-clamp-3"  dangerouslySetInnerHTML={{
-                        __html: project.description || "",
-                      }}></p>
+                      <p className="mt-2 text-sm leading-relaxed text-zinc-500 line-clamp-3">
+                        {toExcerpt(project.description)}
+                      </p>
 
                       <div className="mt-5 flex items-center justify-between">
                         <div className="flex gap-3">

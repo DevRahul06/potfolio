@@ -11,6 +11,7 @@ import { SiteFooter } from "@/components/site/Footer";
 import { CustomCursor } from "@/components/site/CustomCursor";
 import { PageLoader } from "@/components/site/PageLoader";
 import { PageViewTracker } from "@/components/site/PageViewTracker";
+import { MotionConfig } from "framer-motion";
 
 export const metadata: Metadata = {
   title: { default: "Portfolio", template: "%s — Portfolio" },
@@ -25,16 +26,18 @@ export default function SiteLayout({
 }) {
   return (
     // site-layout → portfolio CSS vars scoped here, no shadcn conflict
-    <>
-      <PageViewTracker />
-      <PageLoader>
-        <div className="site-layout min-h-screen">
-          <SiteNavbar />
-          <main>{children}</main>
-          <SiteFooter />
-        </div>
-      </PageLoader>
-      <CustomCursor />
-    </>
+    <MotionConfig reducedMotion="user">
+      <>
+        <PageViewTracker />
+        <PageLoader>
+          <div className="site-layout min-h-screen">
+            <SiteNavbar />
+            <main>{children}</main>
+            <SiteFooter />
+          </div>
+        </PageLoader>
+        <CustomCursor />
+      </>
+    </MotionConfig>
   );
 }

@@ -290,6 +290,18 @@
 @media (prefers-reduced-motion: reduce) {
   .site-page-content--ready { animation-duration: 1ms; }
   .site-loader { animation-duration: 1ms; animation-delay: 0ms; }
+  .site-custom-cursor { display: none !important; }
+  .site-layout .marquee-track { animation: none !important; transform: none !important; }
+  .site-layout .animate-ping,
+  .site-layout .animate-pulse { animation: none !important; }
+  .site-layout *,
+  .site-layout *::before,
+  .site-layout *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
  
 /* ============================================================

@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { useGetPortfolioUserQuery } from "@/store/api/portfolioApi";
+import { SectionEyebrow, sitePageTitleClass } from "@/components/site/SectionTitle";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { Send, Mail, Phone, CheckCircle, Loader2, AlertCircle } from "lucide-react";
 import axios from "axios";
@@ -93,11 +94,8 @@ export default function ContactPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-px w-8 bg-site-accent" />
-              <span className="font-mono text-xs uppercase tracking-widest text-site-accent">Contact</span>
-            </div>
-            <h1 className="font-clash text-[clamp(48px,8vw,96px)] font-bold leading-[0.9] tracking-[-0.04em] text-white">
+            <SectionEyebrow>Contact</SectionEyebrow>
+            <h1 className={sitePageTitleClass}>
               Let&apos;s talk.
             </h1>
             <p className="mt-6 max-w-lg text-base text-zinc-500">

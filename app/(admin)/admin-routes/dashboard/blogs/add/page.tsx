@@ -12,8 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Upload, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { RichTextEditor } from "@/components/admin/RichTextEditor";
-// import RichTextEditor from "@/components/admin/RichTextEditor";
 
 export default function AddBlogPage() {
   const router = useRouter();
@@ -37,22 +35,42 @@ export default function AddBlogPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim()) {
+    const form = new FormData(e.currentTarget as HTMLFormElement);
+    const textValue = (field: string, fallback: string) => {
+      const submitted = form.get(field);
+      return (typeof submitted === "string" ? submitted : fallback).trim();
+    };
+    const titleValue = textValue("title", title);
+    const descriptionValue = textValue("description", description);
+    const tagValue = textValue("tag", tag);
+    const authorValue = textValue("author", author);
+    const postDateValue = textValue("Postdate", postdate);
+    const submittedImage = form.get("blogImage");
+    const coverImage =
+      submittedImage instanceof File && submittedImage.size > 0
+        ? submittedImage
+        : imageFile;
+
+    if (!titleValue) {
       toast.error("Title is required");
       return;
     }
-    if (!imageFile) {
+    if (!descriptionValue) {
+      toast.error("Blog content is required");
+      return;
+    }
+    if (!coverImage) {
       toast.error("Cover image is required");
       return;
     }
 
     const fd = new FormData();
-    fd.append("title", title.trim());
-    fd.append("description", description.trim());
-    fd.append("tag", tag.trim());
-    fd.append("author", author.trim());
-    fd.append("Postdate", postdate);
-    fd.append("blogImage", imageFile);
+    fd.append("title", titleValue);
+    fd.append("description", descriptionValue);
+    fd.append("tag", tagValue);
+    fd.append("author", authorValue);
+    fd.append("Postdate", postDateValue);
+    fd.append("blogImage", coverImage);
 
     try {
       await addBlog(fd).unwrap();
@@ -88,6 +106,7 @@ export default function AddBlogPage() {
               Title *
             </Label>
             <Input
+              name="title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Post title…"
@@ -99,15 +118,15 @@ export default function AddBlogPage() {
             <Label className="text-xs font-medium font-poppins-medium text-zinc-400">
               Content / Description
             </Label>
-            {/* <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={6}
-              placeholder="Write your blog content here…"
-              className="w-full resize-none rounded-xl border border-white/8 bg-white/3 px-3 py-2.5 text-sm text-white placeholder:text-zinc-700 focus:border-white/20 focus:outline-none" /> */}
-                 <RichTextEditor
+            <textarea
+              name="description"
               value={description}
-              onChange={setDescription}
-              placeholder="Write your blog content here… use headings, lists, code blocks and more."
-              minHeight={360}
-              maxHeight={600}
+              onChange={(event) => setDescription(event.target.value)}
+              rows={14}
+              required
+              aria-label="Blog post content"
+              placeholder="Write your blog post here. HTML paragraphs and headings are supported."
+              className="min-h-[360px] w-full resize-y rounded-xl border border-white/8 bg-white/3 px-3 py-3 text-sm leading-7 text-white placeholder:text-zinc-700 focus:border-white/20 focus:outline-none"
             />
           </div>
 
@@ -117,6 +136,7 @@ export default function AddBlogPage() {
                 Tag / Category
               </Label>
               <Input
+                name="tag"
                 value={tag}
                 onChange={(e) => setTag(e.target.value)}
                 placeholder="e.g. React"
@@ -128,6 +148,7 @@ export default function AddBlogPage() {
                 Author
               </Label>
               <Input
+                name="author"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Your name"
@@ -139,6 +160,7 @@ export default function AddBlogPage() {
                 Post Date
               </Label>
               <Input
+                name="Postdate"
                 type="date"
                 value={postdate}
                 onChange={(e) => setPostdate(e.target.value)}
@@ -179,6 +201,7 @@ export default function AddBlogPage() {
             </div>
             <input
               ref={fileRef}
+              name="blogImage"
               type="file"
               accept="image/*"
               onChange={handleImage}

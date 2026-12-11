@@ -10,6 +10,12 @@ const SITE_ROUTE_FOLDERS: Record<string, string> = {
 export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
 
+  // Let the external API rewrite in next.config.ts handle backend requests.
+  // Rewriting these to /site-routes would bypass the same-origin auth proxy.
+  if (url.pathname === "/api/v1" || url.pathname.startsWith("/api/v1/")) {
+    return NextResponse.next();
+  }
+
   // Keep old shared/bookmarked links working while exposing clean public URLs.
   if (/^\/site-routes(?:\/|$)/i.test(url.pathname)) {
     url.pathname = url.pathname.replace(/^\/site-routes/i, "") || "/";

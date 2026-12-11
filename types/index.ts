@@ -103,7 +103,10 @@ export interface BlogResponse      { blog: Blog }
 export interface MessagesResponse  { messages: Message[] }
 export interface SkillsResponse    { skills: Skill[] }
 export interface TimelinesResponse { timelines: TimelineItem[] }
-export interface ToolsResponse     { toolsApplications: ToolApplication[] }
+export interface ToolsResponse {
+  toolsApplications?: ToolApplication[];
+  toolapplication?: ToolApplication[];
+}
 export interface AboutResponse     { about: About }
 export interface UserResponse      { user: User; message?: string }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useGetPortfolioUserQuery } from "@/store/api/portfolioApi";
+import { toExcerpt } from "@/lib/text";
 import { FaInstagram } from "react-icons/fa";
 import { FaTwitter } from "react-icons/fa";
 import { FaLinkedin } from "react-icons/fa";
@@ -44,8 +45,9 @@ export function SiteFooter() {
               {user?.post ?? "Full-Stack Developer"}
             </p>
             <p className="mt-4 max-w-xs text-xs leading-relaxed text-zinc-600">
-              {user?.description?.slice(0, 120) ?? "Building digital experiences that live at the intersection of design and engineering."}
-              {(user?.description?.length ?? 0) > 120 ? "…" : ""}
+              {user?.description
+                ? toExcerpt(user.description, 120)
+                : "Building digital experiences that live at the intersection of design and engineering."}
             </p>
 
             {/* Socials */}

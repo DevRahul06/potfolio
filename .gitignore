@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local CMS content-entry preparation (not used by the app at runtime)
+/CONTENT_ENTRY_DRAFT.md
+/content-entry-assets/

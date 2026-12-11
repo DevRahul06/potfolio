@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { format } from "date-fns";
 import type { Blog } from "@/types";
+import { toExcerpt } from "@/lib/text";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -181,12 +182,9 @@ export default function BlogsPage() {
                 <p className="line-clamp-2 text-sm font-semibold text-white font-space-grotesk-light min-h-10">
                   {blog.title}
                 </p>
-                <p
-                  className="mt-1 line-clamp-2 text-[11px] text-zinc-600 min-h-8.5"
-                  dangerouslySetInnerHTML={{
-                    __html: blog.description?.slice(0, 60) || "",
-                  }}
-                ></p>
+                <p className="mt-1 line-clamp-2 text-[11px] text-zinc-600 min-h-8.5">
+                  {toExcerpt(blog.description, 90)}
+                </p>
 
                 <div className="mt-3 flex items-center justify-between">
                   <div>

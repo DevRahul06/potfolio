@@ -37,10 +37,10 @@ export const portfolioApi = createApi({
   reducerPath: "portfolioApi",
 
   baseQuery: fetchBaseQuery({
-    baseUrl:
-      process.env.NEXT_PUBLIC_API_BASE ??
-      "https://blog-backend-srur.onrender.com/api/v1",
-    credentials: "include", // sends httpOnly cookie for JWT auth
+    // Keep browser requests same-origin. next.config.ts proxies this path to
+    // the backend so its httpOnly auth cookie is first-party in the browser.
+    baseUrl: "/api/v1",
+    credentials: "include",
   }),
 
   // 5 minutes — data stays cached this long after its last subscriber unmounts
@@ -352,6 +352,12 @@ export const portfolioApi = createApi({
 
     getAllTools: builder.query<ToolsResponse, void>({
       query: () => "/toolapplication/getAll",
+      transformResponse: (response: ToolsResponse) => ({
+        // The backend currently responds with `toolapplication` (singular).
+        // Normalize both spellings so existing API versions remain compatible.
+        toolsApplications:
+          response.toolsApplications ?? response.toolapplication ?? [],
+      }),
       providesTags: (result) =>
         result?.toolsApplications
           ? [

@@ -10,6 +10,7 @@ export function CustomCursor() {
     const dot  = dotRef.current;
     const ring = ringRef.current;
     if (!dot || !ring) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let mouseX = 0, mouseY = 0;
     let ringX  = 0, ringY  = 0;
@@ -60,12 +61,12 @@ export function CustomCursor() {
       {/* Dot — snaps immediately */}
       <div
         ref={dotRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] h-2 w-2 rounded-full bg-white mix-blend-difference transition-transform duration-[0ms]"
+        className="site-custom-cursor pointer-events-none fixed left-0 top-0 z-[9999] h-2 w-2 rounded-full bg-white mix-blend-difference transition-transform duration-[0ms]"
       />
       {/* Ring — lags behind for trail effect */}
       <div
         ref={ringRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9998] h-8 w-8 rounded-full border border-white/40 opacity-0 mix-blend-difference transition-[width,height,opacity] duration-200"
+        className="site-custom-cursor pointer-events-none fixed left-0 top-0 z-[9998] h-8 w-8 rounded-full border border-white/40 opacity-0 mix-blend-difference transition-[width,height,opacity] duration-200"
       />
     </>
   );

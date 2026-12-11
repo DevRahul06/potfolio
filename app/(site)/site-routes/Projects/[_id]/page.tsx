@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { useGetSingleProjectQuery } from "@/store/api/portfolioApi";
 import { ArrowLeft, ExternalLink, Calendar } from "lucide-react";
 import { format } from "date-fns";
+import { toPlainText } from "@/lib/text";
 
 export default function ProjectDetailPage() {
   const { _id } = useParams<{ _id: string }>();
@@ -94,15 +95,7 @@ export default function ProjectDetailPage() {
           className="mt-12">
           <h2 className="font-clash text-2xl font-bold text-white mb-6">About this project</h2>
           {project.description ? (
-            // Detect if content is HTML (starts with <) or plain text
-            project.description.startsWith("<") ? (
-              <div
-                className="prose-content"
-                dangerouslySetInnerHTML={{ __html: project.description }}
-              />
-            ) : (
-              <p className="prose-content whitespace-pre-line">{project.description}</p>
-            )
+            <p className="prose-content whitespace-pre-line">{toPlainText(project.description)}</p>
           ) : (
             <p className="text-zinc-500">No description available.</p>
           )}

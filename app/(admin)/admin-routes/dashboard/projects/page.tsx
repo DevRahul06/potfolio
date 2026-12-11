@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 import type { Project } from "@/types";
+import { toExcerpt } from "@/lib/text";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -212,12 +213,9 @@ export default function ProjectsPage() {
                     <p className="truncate text-sm font-semibold font-space-grotesk-light text-white">
                       {project.title}
                     </p>
-                    <p
-                      className="truncate text-[11px] text-zinc-600 mt-0.5 max-w-60.5 overflow-hidden line-clamp-1 text-ellipsis"
-                      dangerouslySetInnerHTML={{
-                        __html: project.description?.slice(0, 60) || "",
-                      }}
-                    ></p>
+                    <p className="truncate text-[11px] text-zinc-600 mt-0.5 max-w-60.5 overflow-hidden line-clamp-1 text-ellipsis">
+                      {toExcerpt(project.description, 90)}
+                    </p>
                   </div>
                 </div>
 

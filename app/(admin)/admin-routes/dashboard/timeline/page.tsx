@@ -1,5 +1,6 @@
 "use client";
 import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
+import { toPlainText } from "@/lib/text";
 // app/(admin)/admin-routes/dashboard/timeline/page.tsx
 //
 // Fix: backend timelineSchema expects:
@@ -362,7 +363,7 @@ export default function TimelinePage() {
                 </div>
                 {item.description && (
                   <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-                    {item.description}
+                    {toPlainText(item.description)}
                   </p>
                 )}
               </div>

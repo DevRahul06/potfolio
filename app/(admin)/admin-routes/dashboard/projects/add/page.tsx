@@ -56,7 +56,7 @@ export default function AddProjectPage() {
     fd.append("description", description.trim());
     fd.append("GitLink",     gitLink.trim());
     fd.append("liveLink",    liveLink.trim());
-    techStack.forEach((t) => fd.append("techStack", t));
+    fd.append("techStack", JSON.stringify(techStack));
     fd.append("images",      imageFile);
 
     try {
