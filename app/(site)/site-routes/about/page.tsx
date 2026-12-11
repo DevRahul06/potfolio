@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import { motion } from "framer-motion";
 import Link from "next/link";
@@ -11,7 +12,7 @@ import {
 } from "@/store/api/portfolioApi";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { format } from "date-fns";
-import { ArrowUpRight, Download, MapPin, Mail } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 
 function Section({ className = "", children }: { className?: string; children: React.ReactNode }) {
   const ref = useScrollReveal();
@@ -52,7 +53,7 @@ export default function AboutPage() {
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}>
             <SectionLabel>About</SectionLabel>
             <h1 className="font-clash text-[clamp(48px,8vw,96px)] font-bold leading-[0.9] tracking-[-0.04em] text-white">
-              Hello, I'm<br />
+              Hello, I&apos;m<br />
               <span style={{ color: "var(--site-accent)" }}>
                 {user?.fullName ?? "Your Name"}
               </span>
@@ -68,16 +69,16 @@ export default function AboutPage() {
           <div data-reveal="left" className="grid grid-cols-2 gap-4">
             {(about?.image1?.url ?? user?.avatar?.url) && (
               <div className="col-span-2 overflow-hidden rounded-3xl">
-                <img
-                  src={about?.image1?.url ?? user?.avatar?.url}
-                  alt={user?.fullName}
+                <PortfolioImage
+                  src={about?.image1?.url ?? user?.avatar?.url ?? ""}
+                  alt={user?.fullName ?? "Portfolio profile"}
                   className="aspect-video w-full object-cover"
                 />
               </div>
             )}
             {about?.image2?.url && (
               <div className="overflow-hidden rounded-2xl">
-                <img src={about.image2.url} alt="About" className="aspect-square w-full object-cover" />
+                <PortfolioImage src={about.image2.url} alt="About" className="aspect-square w-full object-cover" />
               </div>
             )}
             {/* Info card */}
@@ -125,7 +126,7 @@ export default function AboutPage() {
                   <Download className="h-4 w-4" /> Download CV
                 </a>
               )}
-              <Link href="/site-routes/Contact"
+              <Link href="/contact"
                 className="inline-flex items-center gap-2 rounded-full border border-white/12 px-5 py-2.5 text-sm font-medium text-white hover:bg-white/6 transition-colors">
                 Hire Me <ArrowUpRight className="h-4 w-4" />
               </Link>
@@ -164,7 +165,7 @@ export default function AboutPage() {
                   className="flex flex-col items-center gap-3 rounded-2xl border border-white/6 bg-white/2 p-5 text-center">
                   <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white/6">
                     {skill.svg?.url
-                      ? <img src={skill.svg.url} alt={skill.title} className="h-8 w-8 object-contain" />
+                      ? <PortfolioImage src={skill.svg.url} alt={skill.title} className="h-8 w-8 object-contain" />
                       : <span className="font-bold text-zinc-400">{skill.title.charAt(0)}</span>
                     }
                   </div>
@@ -203,7 +204,7 @@ export default function AboutPage() {
                 <motion.div key={tool._id} data-reveal whileHover={{ scale: 1.05 }}
                   className="flex items-center gap-2.5 rounded-xl border border-white/[0.07] bg-white/3 px-4 py-2.5">
                   {tool.svg?.url && (
-                    <img src={tool.svg.url} alt={tool.name} className="h-5 w-5 object-contain" />
+                    <PortfolioImage src={tool.svg.url} alt={tool.name} className="h-5 w-5 object-contain" />
                   )}
                   <span className="text-sm font-medium text-zinc-300">{tool.name}</span>
                 </motion.div>
@@ -223,7 +224,7 @@ export default function AboutPage() {
             </h2>
 
             <div className="stagger space-y-6">
-              {timelines.map((item, i) => (
+              {timelines.map((item) => (
                 <motion.div key={item._id} data-reveal
                   whileHover={{ x: 4 }}
                   className="flex gap-6 rounded-2xl border border-white/5 bg-white/1.5 p-6 transition-colors hover:border-site-accent/20">
@@ -259,9 +260,9 @@ export default function AboutPage() {
             <span style={{ color: "var(--site-accent)" }}>together?</span>
           </h2>
           <div data-reveal className="mt-8 flex justify-center gap-4">
-            <Link href="/site-routes/Contact"
+            <Link href="/contact"
               className="inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-bold text-accent-foreground hover:text-black hover:bg-white transition-colors">
-              Let's Talk <ArrowUpRight className="h-4 w-4" />
+              Let&apos;s Talk <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

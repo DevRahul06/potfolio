@@ -1,6 +1,8 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
-import { useState, useRef, useEffect, ChangeEvent } from "react";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
+import { startTransition, useState, useRef, useEffect, ChangeEvent } from "react";
 import {
   useGetAboutQuery,
   useCreateAboutMutation,
@@ -33,11 +35,13 @@ export default function AboutPage() {
 
   useEffect(() => {
     if (!existing) return;
-    setTitle(existing.title ?? "");
-    setText1(existing.text1 ?? "");
-    setText2(existing.text2 ?? "");
-    setImg1Preview(existing.image1?.url ?? null);
-    setImg2Preview(existing.image2?.url ?? null);
+    startTransition(() => {
+      setTitle(existing.title ?? "");
+      setText1(existing.text1 ?? "");
+      setText2(existing.text2 ?? "");
+      setImg1Preview(existing.image1?.url ?? null);
+      setImg2Preview(existing.image2?.url ?? null);
+    });
   }, [existing]);
 
   const handleImg = (n: 1 | 2) => (e: ChangeEvent<HTMLInputElement>) => {
@@ -67,8 +71,8 @@ export default function AboutPage() {
         await createAbout(fd).unwrap();
         toast.success("About section created!");
       }
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Save failed");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Save failed"));
     }
   };
 
@@ -135,7 +139,7 @@ export default function AboutPage() {
               className="relative flex min-h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] hover:border-white/20 transition-colors">
               {img1Preview ? (
                 <>
-                  <img src={img1Preview} alt="Primary" className="h-full w-full object-cover" />
+                  <PortfolioImage src={img1Preview} alt="Primary" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
                     <p className="text-xs font-medium text-white">Click to change</p>
                   </div>
@@ -157,7 +161,7 @@ export default function AboutPage() {
               className="relative flex min-h-32 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/[0.12] bg-white/[0.02] hover:border-white/20 transition-colors">
               {img2Preview ? (
                 <>
-                  <img src={img2Preview} alt="Secondary" className="h-full w-full object-cover" />
+                  <PortfolioImage src={img2Preview} alt="Secondary" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
                     <p className="text-xs font-medium text-white">Click to change</p>
                   </div>

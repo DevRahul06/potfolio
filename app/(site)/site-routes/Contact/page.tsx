@@ -64,10 +64,11 @@ export default function ContactPage() {
         { senderName: values.name, subject: values.subject, message: values.message }
       );
       setSent(true);
-    } catch (err: any) {
-      setSubmitError(
-        err?.response?.data?.message ?? "Failed to send — please try email directly."
-      );
+    } catch (error: unknown) {
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.message
+        : undefined;
+      setSubmitError(message ?? "Failed to send — please try email directly.");
     }
   };
 
@@ -97,10 +98,10 @@ export default function ContactPage() {
               <span className="font-mono text-xs uppercase tracking-widest text-site-accent">Contact</span>
             </div>
             <h1 className="font-clash text-[clamp(48px,8vw,96px)] font-bold leading-[0.9] tracking-[-0.04em] text-white">
-              Let's talk.
+              Let&apos;s talk.
             </h1>
             <p className="mt-6 max-w-lg text-base text-zinc-500">
-              Have a project, an opportunity, or just want to connect? Send me a message and I'll get back to you.
+              Have a project, an opportunity, or just want to connect? Send me a message and I&apos;ll get back to you.
             </p>
           </motion.div>
         </div>
@@ -122,7 +123,7 @@ export default function ContactPage() {
 
             <h2 data-reveal className="font-clash text-3xl font-bold text-white">Get in touch</h2>
             <p data-reveal className="mt-4 text-sm leading-relaxed text-zinc-500">
-              I'm always open to discussing new projects, creative ideas, or opportunities to be part of something great.
+              I&apos;m always open to discussing new projects, creative ideas, or opportunities to be part of something great.
               Response time is usually within 24 hours.
             </p>
 
@@ -171,7 +172,7 @@ export default function ContactPage() {
                 <CheckCircle className="mb-4 h-12 w-12 text-site-accent" />
                 <h3 className="font-clash text-2xl font-bold text-white">Message Sent!</h3>
                 <p className="mt-2 text-sm text-zinc-500">
-                  Thanks for reaching out. I'll get back to you within 24 hours.
+                  Thanks for reaching out. I&apos;ll get back to you within 24 hours.
                 </p>
                 <button
                   onClick={() => { setSent(false); reset(); setSubmitError(""); }}

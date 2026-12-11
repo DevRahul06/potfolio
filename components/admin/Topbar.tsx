@@ -35,7 +35,7 @@ export function AdminTopbar() {
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-white/6 bg-[#080808]/80 px-8 backdrop-blur-xl">
       <div>
        <h1 className="text-sm font-semibold text-white font-poppins-medium">
-              Dashboard Overview
+              {meta.title}
             </h1>
             <p className="text-xs text-zinc-500 font-poppins-regular">
               {new Date().toLocaleDateString("en-US", {

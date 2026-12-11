@@ -1,5 +1,7 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { useState, useRef, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAddProjectMutation } from "@/store/api/portfolioApi";
@@ -61,8 +63,8 @@ export default function AddProjectPage() {
       await addProject(fd).unwrap();
       toast.success("Project added!");
       router.push("/admin-routes/dashboard/projects");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Failed to add project");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to add project"));
     }
   };
 
@@ -174,7 +176,7 @@ export default function AddProjectPage() {
             >
               {imagePreview ? (
                 <>
-                  <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+                  <PortfolioImage src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity hover:opacity-100">
                     <p className="text-xs font-medium text-white">Click to change</p>
                   </div>

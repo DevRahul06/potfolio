@@ -1,6 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Space+Grotesk:wght@300..700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap");
-@import url("https://api.fontshare.com/v2/css?f[]=clash-display@300,400,500,600,700,800&f[]=cabinet-grotesk@300,400,500,700,800,900&display=swap");
+/* The site uses Poppins for general text and Space Grotesk for mono/utility text. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Space+Grotesk:wght@300..700&display=swap");
 @import url("../style/fonts.css");
 @import url("../style/editore.css");
 @import "tailwindcss";
@@ -51,16 +50,16 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  --font-space-grotesk-light: "Space-Grotesk";
-  --font-poppins-thin:"Poppins-Thin";
-  --font-poppins-extralight:"Poppins-ExtraLight";
-  --font-poppins-light:"Poppins-Light"; 
-  --font-poppins-regular:"Poppins-Regular";
-  --font-poppins-medium:"Poppins-Medium";
-  --font-poppins-semibold:"Poppins-SemiBold";
-  --font-poppins-bold:"Poppins-Bold";
-  --font-poppins-extrabold:"Poppins-ExtraBold";
-  --font-poppins-black:"Poppins-Black";
+  --font-space-grotesk-light: "Space Grotesk";
+  --font-poppins-thin: "Poppins";
+  --font-poppins-extralight: "Poppins";
+  --font-poppins-light: "Poppins";
+  --font-poppins-regular: "Poppins";
+  --font-poppins-medium: "Poppins";
+  --font-poppins-semibold: "Poppins";
+  --font-poppins-bold: "Poppins";
+  --font-poppins-extrabold: "Poppins";
+  --font-poppins-black: "Poppins";
   --color-site-accent:        #e2ff5d;
   --color-site-accent-dim:    #b8d447;
   --color-site-bg:            #080808;
@@ -175,30 +174,25 @@
    Use these directly in className="font-clash text-display" etc.
    ============================================================ */
  
-.font-clash    { font-family: "Clash Display", "Cabinet Grotesk", sans-serif; }
-.font-syne     { font-family: "Syne", sans-serif; }
-.font-jakarta  { font-family: "Plus Jakarta Sans", sans-serif; }
-.font-cabinet  { font-family: "Cabinet Grotesk", sans-serif; }
-.font-jetbrains{ font-family: "JetBrains Mono", monospace; }
+.font-clash, .font-syne, .font-jakarta, .font-cabinet { font-family: "Poppins", sans-serif; }
+.font-jetbrains { font-family: "Space Grotesk", sans-serif; }
  
 /* Display heading preset — use on hero text */
 .text-display {
-  font-family: "Clash Display", "Cabinet Grotesk", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 0.92;
 }
- 
 /* Body copy preset */
 .text-body {
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-weight: 400;
   line-height: 1.7;
 }
- 
 /* Label/tag preset */
 .text-label {
-  font-family: "Syne", sans-serif;
+  font-family: "Poppins", sans-serif;
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -207,8 +201,95 @@
  
 /* Mono preset */
 .text-code {
-  font-family: "JetBrains Mono", monospace;
+  font-family: "Space Grotesk", sans-serif;
   font-size: 0.8125rem;
+}
+
+/* Portfolio intro loader */
+.site-page-content {
+  min-height: 100vh;
+  transform-origin: center center;
+}
+
+.site-page-content--loading {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.site-page-content--ready {
+  animation: site-content-zoom-in 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.site-page-content--settled {
+  opacity: 1;
+  transform: none;
+}
+
+.site-loader {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #080808;
+  color: #fff;
+  animation: site-loader-exit 650ms cubic-bezier(0.76, 0, 0.24, 1) 1.95s both;
+}
+
+.site-loader__brand {
+  font-family: "Poppins", sans-serif;
+  font-size: clamp(5rem, 18vw, 15rem);
+  font-weight: 700;
+  letter-spacing: -0.1em;
+  line-height: 1;
+}
+
+.site-loader__brand span { color: #e2ff5d; }
+
+.site-loader__counter {
+  position: absolute;
+  right: clamp(1.5rem, 5vw, 5rem);
+  bottom: clamp(2rem, 6vh, 5rem);
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.site-loader__counter span:first-child {
+  margin-right: 0.8rem;
+  color: #888;
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+}
+
+.site-loader__counter strong { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 400; }
+.site-loader__counter span:last-child { color: #e2ff5d; font-size: 0.8rem; }
+
+.site-loader__track {
+  position: absolute;
+  right: clamp(1.5rem, 5vw, 5rem);
+  bottom: calc(clamp(2rem, 6vh, 5rem) - 1rem);
+  width: clamp(9rem, 22vw, 16rem);
+  height: 1px;
+  background: #333;
+}
+
+.site-loader__track span { display: block; height: 100%; background: #e2ff5d; transition: width 80ms linear; }
+
+@keyframes site-content-zoom-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes site-loader-exit {
+  to { opacity: 0; transform: scale(1.06); visibility: hidden; pointer-events: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-page-content--ready { animation-duration: 1ms; }
+  .site-loader { animation-duration: 1ms; animation-delay: 0ms; }
 }
  
 /* ============================================================
@@ -321,4 +402,3 @@
   80%  { transform: translate(-1%, 2%); }
   100% { transform: translate(0, 0); }
 }
- 

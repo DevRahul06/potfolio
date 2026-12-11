@@ -1,5 +1,6 @@
 "use client";
 
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { useState, useEffect } from "react";
 import { useRouter }           from "next/navigation";
 import { useLoginMutation }    from "@/store/api/portfolioApi";
@@ -35,8 +36,8 @@ export default function LoginPage() {
       await login({ email: email.trim(), password }).unwrap();
       toast.success("Welcome back!");
       router.replace("/admin-routes/dashboard");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Invalid credentials");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Invalid credentials"));
     }
   };
 

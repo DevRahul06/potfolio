@@ -1,6 +1,8 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
-import { useState, useRef, useEffect, ChangeEvent } from "react";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
+import { startTransition, useState, useRef, useEffect, ChangeEvent } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useGetSingleBlogQuery, useUpdateBlogMutation } from "@/store/api/portfolioApi";
 import { toast } from "sonner";
@@ -31,12 +33,14 @@ export default function EditBlogPage() {
   useEffect(() => {
     const b = data?.blog;
     if (!b) return;
-    setTitle(b.title ?? "");
-    setDescription(b.description ?? "");
-    setTag(b.tag ?? "");
-    setAuthor(b.author ?? "");
-    setPostdate(b.Postdate ? format(new Date(b.Postdate), "yyyy-MM-dd") : "");
-    setImagePreview(b.blogImage?.url ?? null);
+    startTransition(() => {
+      setTitle(b.title ?? "");
+      setDescription(b.description ?? "");
+      setTag(b.tag ?? "");
+      setAuthor(b.author ?? "");
+      setPostdate(b.Postdate ? format(new Date(b.Postdate), "yyyy-MM-dd") : "");
+      setImagePreview(b.blogImage?.url ?? null);
+    });
   }, [data]);
 
   const handleImage = (e: ChangeEvent<HTMLInputElement>) => {
@@ -62,8 +66,8 @@ export default function EditBlogPage() {
       await updateBlog({ id, body: fd }).unwrap();
       toast.success("Blog post updated!");
       router.push("/admin-routes/dashboard/blogs");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Update failed");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Update failed"));
     }
   };
 
@@ -143,7 +147,7 @@ export default function EditBlogPage() {
               className="relative flex min-h-52 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/12 bg-white/2 hover:border-white/20 transition-colors">
               {imagePreview ? (
                 <>
-                  <img src={imagePreview} alt="Cover" className="h-full w-full object-cover" />
+                  <PortfolioImage src={imagePreview} alt="Cover" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 hover:opacity-100 transition-opacity">
                     <p className="text-xs font-medium font-poppins-medium text-white">Click to change</p>
                   </div>

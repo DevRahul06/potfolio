@@ -9,6 +9,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { AuthState, User } from "@/types";
 import { portfolioApi } from "@/store/api/portfolioApi";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 
 const initialState: AuthState = {
   user:            null,
@@ -43,7 +44,7 @@ const authSlice = createSlice({
     });
     builder.addMatcher(portfolioApi.endpoints.login.matchRejected, (state, action) => {
       state.loading = false;
-      state.error   = (action.payload as any)?.data?.message ?? "Login failed";
+      state.error   = getApiErrorMessage(action.payload, "Login failed");
     });
 
     // ─── Verify session (getAuthUser) ────────────────────────────

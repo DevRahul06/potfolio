@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import Link              from "next/link";
 import { useAppSelector } from "@/store/hooks";
@@ -97,7 +98,7 @@ function ProjectRow({ title, techStack, date, imageUrl }: {
     <div className="flex items-center gap-3 rounded-xl p-3 transition-colors hover:bg-white/2.5">
       <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/8 bg-white/4">
         {imageUrl
-          ? <img src={imageUrl} alt={title} className="h-full w-full object-cover" />
+          ? <PortfolioImage src={imageUrl} alt={title} className="h-full w-full object-cover" />
           : <div className="flex h-full w-full items-center justify-center">
               <FolderKanban className="h-3.5 w-3.5 text-zinc-700" />
             </div>

@@ -1,17 +1,17 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "Home",     href: "/site-routes" },
-  { label: "About",    href: "/site-routes/about" },
-  { label: "Projects", href: "/site-routes/Projects" },
-  { label: "Blogs",    href: "/site-routes/Blog" },
-  { label: "Contact",  href: "/site-routes/Contact" },
+  { label: "Home",     href: "/" },
+  { label: "About",    href: "/about" },
+  { label: "Projects", href: "/projects" },
+  { label: "Blogs",    href: "/blogs" },
+  { label: "Contact",  href: "/contact" },
 ];
 
 export function SiteNavbar() {
@@ -40,7 +40,7 @@ export function SiteNavbar() {
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           {/* Logo */}
-          <Link href="/site-routes" className="group flex items-center gap-2">
+          <Link href="/" className="group flex items-center gap-2">
             <motion.div
               whileHover={{ rotate: 180 }}
               transition={{ duration: 0.5, ease: "backOut" }}
@@ -96,7 +96,7 @@ export function SiteNavbar() {
           {/* CTA + hamburger */}
           <div className="flex items-center gap-3">
             <motion.a
-              href="/site-routes/contact"
+              href="/contact"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               className="hidden rounded-full bg-white px-5 py-2 text-xs font-bold text-black md:block"
@@ -138,7 +138,7 @@ export function SiteNavbar() {
                   {link.label}
                 </Link>
               ))}
-              <a href="/site-routes/Contact"
+              <a href="/contact"
                 onClick={() => setMenuOpen(false)}
                 className="mt-4 rounded-xl bg-white px-4 py-3.5 text-center text-lg font-bold text-black">
                 Hire Me

@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -44,7 +45,7 @@ function DeleteDialog({
         <p className="mt-1.5 text-xs text-zinc-500 font-poppins-regular">
           Delete{" "}
           <span className="font-medium text-zinc-300 font-poppins-medium">
-            "{blog.title}"
+             &quot;{blog.title}&quot;
           </span>
           ? This cannot be undone.
         </p>
@@ -159,7 +160,7 @@ export default function BlogsPage() {
               {/* Cover image */}
               <div className="relative h-36 overflow-hidden bg-white/3">
                 {blog.blogImage?.url ? (
-                  <img
+                  <PortfolioImage
                     src={blog.blogImage.url}
                     alt={blog.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"

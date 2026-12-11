@@ -1,4 +1,5 @@
 "use client";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 // app/(admin)/admin-routes/dashboard/timeline/page.tsx
 //
 // Fix: backend timelineSchema expects:
@@ -46,7 +47,7 @@ function DeleteDialog({
         </h3>
         <p className="mt-1.5 text-xs text-zinc-500">
           Remove{" "}
-          <span className="font-medium text-zinc-300">"{item.title}"</span>?
+          <span className="font-medium text-zinc-300">&quot;{item.title}&quot;</span>?
         </p>
         <div className="mt-5 flex gap-2">
           <Button
@@ -128,10 +129,9 @@ export default function TimelinePage() {
       await addTimeline(payload).unwrap();
       toast.success("Timeline entry added!");
       resetForm();
-    } catch (err: any) {
+    } catch (error: unknown) {
       // Show the exact backend error message for easier debugging
-      const msg = err?.data?.message ?? err?.message ?? "Failed to add entry";
-      toast.error(msg);
+      toast.error(getApiErrorMessage(error, "Failed to add entry"));
     }
   };
 
@@ -141,8 +141,8 @@ export default function TimelinePage() {
       await deleteTimeline(pendingDel._id).unwrap();
       toast.success("Entry removed");
       setPendingDel(null);
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Failed to remove entry");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to remove entry"));
     }
   };
 
@@ -244,7 +244,7 @@ export default function TimelinePage() {
               />
               {!to && (
                 <p className="text-[10px] text-zinc-700">
-                  Will show as "Present"
+                  Will show as &quot;Present&quot;
                 </p>
               )}
             </div>
@@ -323,7 +323,7 @@ export default function TimelinePage() {
           <Clock className="mb-3 h-8 w-8 text-zinc-800" />
           <p className="text-sm text-zinc-500">No timeline entries yet</p>
           <p className="mt-1 text-xs text-zinc-700">
-            Click "Add Entry" to add your career milestones
+            Click &quot;Add Entry&quot; to add your career milestones
           </p>
         </div>
       ) : (

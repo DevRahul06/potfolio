@@ -1,4 +1,4 @@
-// app/(site)/site-routes/layout.tsx
+// app/(site)/layout.tsx
 //
 // Wraps ALL public portfolio pages in:
 //   1. .site-layout  → activates portfolio CSS variable scope (--site-* vars)
@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { SiteNavbar } from "@/components/site/Navbar";
 import { SiteFooter } from "@/components/site/Footer";
 import { CustomCursor } from "@/components/site/CustomCursor";
+import { PageLoader } from "@/components/site/PageLoader";
 
 export const metadata: Metadata = {
   title: { default: "Portfolio", template: "%s — Portfolio" },
@@ -23,11 +24,15 @@ export default function SiteLayout({
 }) {
   return (
     // site-layout → portfolio CSS vars scoped here, no shadcn conflict
-    <div className="site-layout min-h-screen">
+    <>
+      <PageLoader>
+        <div className="site-layout min-h-screen">
+          <SiteNavbar />
+          <main>{children}</main>
+          <SiteFooter />
+        </div>
+      </PageLoader>
       <CustomCursor />
-      <SiteNavbar />
-      <main>{children}</main>
-      <SiteFooter />
-    </div>
+    </>
   );
 }

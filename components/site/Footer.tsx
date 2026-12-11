@@ -11,19 +11,12 @@ import { FaGithub } from "react-icons/fa";
 
 
 
-const SOCIALS = [
-  { icon: <FaGithub />,    key: "github",    label: "GitHub",    baseUrl: "https://github.com/" },
-  { icon: <FaLinkedin />,  key: "linkedin",  label: "LinkedIn",  baseUrl: "" },
-  { icon: <FaTwitter />,   key: "twitter",   label: "Twitter",   baseUrl: "" },
-  { icon: <FaInstagram />, key: "instagram", label: "Instagram", baseUrl: "" },
-];
-
 const NAV = [
-  { label: "Home",     href: "/site-routes" },
-  { label: "About",    href: "/site-routes/about" },
-  { label: "Projects", href: "/site-routes/projects" },
-  { label: "Blogs",    href: "/site-routes/blogs" },
-  { label: "Contact",  href: "/site-routes/contact" },
+  { label: "Home",     href: "/" },
+  { label: "About",    href: "/about" },
+  { label: "Projects", href: "/projects" },
+  { label: "Blogs",    href: "/blogs" },
+  { label: "Contact",  href: "/contact" },
 ];
 
 export function SiteFooter() {
@@ -94,7 +87,7 @@ export function SiteFooter() {
           {/* CTA */}
           <div>
             <p className="mb-4 text-[10px] font-semibold uppercase tracking-widest text-zinc-600">
-              Let's work together
+              Let&apos;s work together
             </p>
             <p className="text-sm text-zinc-500 leading-relaxed">
               Available for freelance projects and full-time opportunities.

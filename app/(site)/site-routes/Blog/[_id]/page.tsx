@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -22,7 +23,7 @@ export default function BlogDetailPage() {
   if (!blog) return (
     <div className="flex min-h-screen flex-col items-center justify-center pt-24 text-center">
       <p className="text-zinc-500">Post not found.</p>
-      <Link href="/site-routes/Blog" className="mt-4 text-sm text-zinc-600 hover:text-white transition-colors">
+      <Link href="/blogs" className="mt-4 text-sm text-zinc-600 hover:text-white transition-colors">
         ← Back to blog
       </Link>
     </div>
@@ -33,7 +34,7 @@ export default function BlogDetailPage() {
       <div className="mx-auto max-w-3xl px-6 py-16 md:px-10">
         {/* Back */}
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
-          <Link href="/site-routes/Blog"
+          <Link href="/blogs"
             className="mb-10 flex items-center gap-2 text-sm text-zinc-500 hover:text-white transition-colors">
             <ArrowLeft className="h-4 w-4" /> All Posts
           </Link>
@@ -70,7 +71,7 @@ export default function BlogDetailPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
             className="mt-10 overflow-hidden rounded-3xl border border-white/6">
-            <img src={blog.blogImage.url} alt={blog.title} className="w-full object-cover" />
+            <PortfolioImage src={blog.blogImage.url} alt={blog.title} className="w-full object-cover" />
           </motion.div>
         )}
 
@@ -92,7 +93,7 @@ export default function BlogDetailPage() {
 
         {/* Footer */}
         <div className="mt-16 border-t border-white/6 pt-10">
-          <Link href="/site-routes/Blog"
+          <Link href="/blogs"
             className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-white transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back to blog
           </Link>

@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -47,7 +48,7 @@ function DeleteDialog({
         <p className="mt-1.5 text-xs text-zinc-500 font-poppins-regular">
           Are you sure you want to delete{" "}
           <span className="font-medium text-zinc-300 font-poppins-medium">
-            "{project.title}"
+             &quot;{project.title}&quot;
           </span>
           ? This cannot be undone.
         </p>
@@ -77,7 +78,7 @@ function DeleteDialog({
 
 // ─── Projects Page ─────────────────────────────────────────────────────────
 export default function ProjectsPage() {
-  const { data, isLoading, isFetching } = useGetAllProjectsQuery();
+  const { data, isLoading } = useGetAllProjectsQuery();
   const [deleteProject, { isLoading: isDeleting }] = useDeleteProjectMutation();
 
   const [search, setSearch] = useState("");
@@ -198,7 +199,7 @@ export default function ProjectsPage() {
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="h-9 w-9 shrink-0 overflow-hidden rounded-lg border border-white/8 bg-white/4">
                     {project.images?.url ? (
-                      <img
+                      <PortfolioImage
                         src={project.images.url}
                         alt={project.title}
                         className="h-full w-full object-cover"

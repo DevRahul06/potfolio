@@ -1,5 +1,7 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { useState, useRef, ChangeEvent } from "react";
 import { useGetAllSkillsQuery, useAddSkillMutation, useDeleteSkillMutation } from "@/store/api/portfolioApi";
 import { toast } from "sonner";
@@ -21,7 +23,7 @@ function DeleteDialog({ skill, onConfirm, onCancel, isDeleting }: {
         </div>
         <h3 className="text-sm font-semibold font-poppins-semibold text-white">Delete Skill</h3>
         <p className="mt-1.5 text-xs text-zinc-500">
-          Remove <span className="font-medium font-poppins-medium font-poppins-medium text-zinc-300">"{skill.title}"</span>?
+          Remove <span className="font-medium font-poppins-medium font-poppins-medium text-zinc-300">&quot;{skill.title}&quot;</span>?
         </p>
         <div className="mt-5 flex gap-2">
           <Button variant="outline" size="lg" onClick={onCancel} disabled={isDeleting}
@@ -79,8 +81,8 @@ export default function SkillsPage() {
       await addSkill(fd).unwrap();
       toast.success("Skill added!");
       resetForm();
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Failed to add skill");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to add skill"));
     }
   };
 
@@ -134,7 +136,7 @@ export default function SkillsPage() {
               <div onClick={() => fileRef.current?.click()}
                 className="flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/12 bg-white/2 px-3 hover:border-white/20 transition-colors">
                 {svgPreview
-                  ? <img src={svgPreview} alt="icon preview" className="h-6 w-6 object-contain" />
+                  ? <PortfolioImage src={svgPreview} alt="icon preview" className="h-6 w-6 object-contain" />
                   : <Upload className="h-4 w-4 text-zinc-700" />
                 }
                 <span className="text-xs text-zinc-600">{svgFile ? svgFile.name : "Upload icon"}</span>
@@ -183,7 +185,7 @@ export default function SkillsPage() {
               {/* Icon */}
               <div className="mb-3 flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white/5">
                 {skill.svg?.url
-                  ? <img src={skill.svg.url} alt={skill.title} className="h-8 w-8 object-contain" />
+                  ? <PortfolioImage src={skill.svg.url} alt={skill.title} className="h-8 w-8 object-contain" />
                   : <Lightbulb className="h-6 w-6 text-zinc-600" />
                 }
               </div>

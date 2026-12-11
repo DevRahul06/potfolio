@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -45,7 +46,7 @@ export default function ProjectsPage() {
               All Projects
             </h1>
             <p className="mt-6 max-w-lg text-base text-zinc-500">
-              A collection of things I've built — from side projects to production applications.
+              A collection of things I&apos;ve built — from side projects to production applications.
             </p>
           </motion.div>
         </div>
@@ -118,7 +119,7 @@ export default function ProjectsPage() {
                     {/* Image */}
                     <div className="relative h-52 overflow-hidden bg-white/2">
                       {project.images?.url
-                        ? <img src={project.images.url} alt={project.title}
+                        ? <PortfolioImage src={project.images.url} alt={project.title}
                             className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                         : <div className="flex h-full items-center justify-center">
                             <span className="font-clash text-6xl font-bold text-zinc-800">{i + 1}</span>
@@ -156,7 +157,7 @@ export default function ProjectsPage() {
                             </a>
                           )}
                         </div>
-                        <Link href={`/site-routes/Projects/${project._id}`}
+                        <Link href={`/projects/${project._id}`}
                           className="flex h-8 w-8 items-center justify-center rounded-full border border-white/8 text-zinc-600 hover:border-site-accent hover:text-site-accent transition-all">
                           <ArrowUpRight className="h-3.5 w-3.5" />
                         </Link>

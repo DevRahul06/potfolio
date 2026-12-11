@@ -1,5 +1,7 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { useState, useRef, ChangeEvent } from "react";
 import {
   useGetAllToolsQuery,
@@ -24,7 +26,7 @@ function DeleteDialog({ tool, onConfirm, onCancel, isDeleting }: {
           <AlertTriangle className="h-5 w-5 text-red-400" />
         </div>
         <h3 className="text-sm font-semibold text-white">Remove Tool</h3>
-        <p className="mt-1.5 text-xs text-zinc-500">Remove <span className="font-medium text-zinc-300">"{tool.name}"</span>?</p>
+        <p className="mt-1.5 text-xs text-zinc-500">Remove <span className="font-medium text-zinc-300">&quot;{tool.name}&quot;</span>?</p>
         <div className="mt-5 flex gap-2">
           <Button variant="outline" size="sm" onClick={onCancel} disabled={isDeleting}
             className="flex-1 border-white/[0.08] bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]">Cancel</Button>
@@ -74,8 +76,8 @@ export default function ToolsPage() {
       await addTool(fd).unwrap();
       toast.success(`${name} added!`);
       resetForm();
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Failed to add tool");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to add tool"));
     }
   };
 
@@ -118,7 +120,7 @@ export default function ToolsPage() {
             <div onClick={() => fileRef.current?.click()}
               className="flex h-10 w-40 cursor-pointer items-center gap-2 rounded-xl border border-dashed border-white/[0.12] bg-white/[0.02] px-3 hover:border-white/20 transition-colors">
               {svgPreview
-                ? <img src={svgPreview} alt="icon" className="h-6 w-6 object-contain" />
+                ? <PortfolioImage src={svgPreview} alt="icon" className="h-6 w-6 object-contain" />
                 : <Upload className="h-4 w-4 text-zinc-700" />
               }
               <span className="truncate text-xs text-zinc-600">{svgFile ? svgFile.name : "Upload icon"}</span>
@@ -161,7 +163,7 @@ export default function ToolsPage() {
 
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-white/[0.06]">
                 {tool.svg?.url
-                  ? <img src={tool.svg.url} alt={tool.name} className="h-7 w-7 object-contain" />
+                  ? <PortfolioImage src={tool.svg.url} alt={tool.name} className="h-7 w-7 object-contain" />
                   : <Wrench className="h-5 w-5 text-zinc-600" />
                 }
               </div>

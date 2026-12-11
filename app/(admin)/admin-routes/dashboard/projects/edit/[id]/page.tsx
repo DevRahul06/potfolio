@@ -1,6 +1,8 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
-import { useState, useRef, useEffect, ChangeEvent } from "react";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
+import { startTransition, useState, useRef, useEffect, ChangeEvent } from "react";
 import { useRouter, useParams } from "next/navigation";
 import {
   useGetSingleProjectQuery,
@@ -36,12 +38,14 @@ export default function EditProjectPage() {
   useEffect(() => {
     const p = data?.project;
     if (!p) return;
-    setTitle(p.title ?? "");
-    setDescription(p.description ?? "");
-    setGitLink(p.GitLink ?? "");
-    setLiveLink(p.liveLink ?? "");
-    setTechStack(p.techStack ?? []);
-    setImagePreview(p.images?.url ?? null);
+    startTransition(() => {
+      setTitle(p.title ?? "");
+      setDescription(p.description ?? "");
+      setGitLink(p.GitLink ?? "");
+      setLiveLink(p.liveLink ?? "");
+      setTechStack(p.techStack ?? []);
+      setImagePreview(p.images?.url ?? null);
+    });
   }, [data]);
 
   const handleImage = (e: ChangeEvent<HTMLInputElement>) => {
@@ -75,8 +79,8 @@ export default function EditProjectPage() {
       await updateProject({ id, body: fd }).unwrap();
       toast.success("Project updated!");
       router.push("/admin-routes/dashboard/projects");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Update failed");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Update failed"));
     }
   };
 
@@ -170,7 +174,7 @@ export default function EditProjectPage() {
               className="relative flex min-h-48 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-white/12 bg-white/2 transition-colors hover:border-white/20">
               {imagePreview ? (
                 <>
-                  <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+                  <PortfolioImage src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity hover:opacity-100">
                     <p className="text-xs font-medium font-poppins-medium text-white">Click to change</p>
                   </div>

@@ -2,7 +2,7 @@
 // No UI here — both (site) and (admin) have their own layouts.
 import type { Metadata } from "next";
 import { Providers } from "@/components/providers/Providers";
-import { Toaster } from "@/components/ui/sonner";
+import { BackendKeepAlive } from "@/components/BackendKeepAlive";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +14,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="dark">
       <body className="bg-[#080808] text-white antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          <BackendKeepAlive />
+          {children}
+        </Providers>
         {/* <Toaster /> */}
       </body>
     </html>

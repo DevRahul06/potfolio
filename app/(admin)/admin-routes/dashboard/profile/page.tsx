@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useRef, useEffect, ChangeEvent } from "react";
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
+import { startTransition, useState, useRef, useEffect, ChangeEvent } from "react";
 import {
   useGetAuthUserQuery,
   useUpdateProfileMutation,
@@ -48,18 +49,20 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!user) return;
-    setFullName(user.fullName ?? "");
-    setPost(user.post ?? "");
-    setEmail(user.email ?? "");
-    setPhone(user.phone ?? "");
-    setAboutMe(user.aboutMe ?? "");
-    setDescription(user.description ?? "");
-    setPortfolioURL(user.portfolioURL ?? "");
-    setLinkedInURL(user.linkedInURL ?? "");
-    setInstagramURL(user.instagramURL ?? "");
-    setTwitterURL(user.twitterURL ?? "");
-    setFacebookURL(user.facebookURL ?? "");
-    setAvatarPreview(user.avatar?.url ?? null);
+    startTransition(() => {
+      setFullName(user.fullName ?? "");
+      setPost(user.post ?? "");
+      setEmail(user.email ?? "");
+      setPhone(user.phone ?? "");
+      setAboutMe(user.aboutMe ?? "");
+      setDescription(user.description ?? "");
+      setPortfolioURL(user.portfolioURL ?? "");
+      setLinkedInURL(user.linkedInURL ?? "");
+      setInstagramURL(user.instagramURL ?? "");
+      setTwitterURL(user.twitterURL ?? "");
+      setFacebookURL(user.facebookURL ?? "");
+      setAvatarPreview(user.avatar?.url ?? null);
+    });
   }, [user]);
 
   const handleAvatar = (e: ChangeEvent<HTMLInputElement>) => {
@@ -89,8 +92,8 @@ export default function ProfilePage() {
     try {
       await updateProfile(fd).unwrap();
       toast.success("Profile updated!");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Update failed");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Update failed"));
     }
   };
 
@@ -106,8 +109,8 @@ export default function ProfilePage() {
       }).unwrap();
       toast.success("Password changed!");
       setCurrentPw(""); setNewPw(""); setConfirmPw("");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Failed to change password");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to change password"));
     }
   };
 

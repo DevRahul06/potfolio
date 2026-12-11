@@ -1,6 +1,8 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 // app/(admin)/admin-routes/dashboard/blogs/add/page.tsx
 
+import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
 import { useState, useRef, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAddBlogMutation } from "@/store/api/portfolioApi";
@@ -56,8 +58,8 @@ export default function AddBlogPage() {
       await addBlog(fd).unwrap();
       toast.success("Blog post published!");
       router.push("/admin-routes/dashboard/blogs");
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? "Failed to publish");
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, "Failed to publish"));
     }
   };
 
@@ -157,7 +159,7 @@ export default function AddBlogPage() {
             >
               {imagePreview ? (
                 <>
-                  <img
+                  <PortfolioImage
                     src={imagePreview}
                     alt="Cover preview"
                     className="h-full w-full object-cover"

@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -6,7 +7,6 @@ import {
   motion,
   useScroll,
   useTransform,
-  AnimatePresence,
 } from "framer-motion";
 import {
   useGetPortfolioUserQuery,
@@ -24,6 +24,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { FaGithub, FaInstagram, FaLinkedin, FaTwitter } from "react-icons/fa";
+
+const ROLES = ["FrontEnd Developer", "Web Designer", "UI/UX Enthusiast"];
 
 // ─── Section wrapper with reveal ───────────────────────────────────────────
 function Section({
@@ -116,19 +118,12 @@ export default function HomePage() {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
 
   // Typewriter for roles
-  const roles = [
-    "FrontEnd Developer",
-    "Web Designer",
-    "UI/UX Enthusiast",
-    // "Problem Solver",
-    // "Open Source Contributor",
-  ];
   const [roleIdx, setRoleIdx] = useState(0);
   const [displayed, setDisplayed] = useState("");
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    const target = roles[roleIdx];
+    const target = ROLES[roleIdx];
     if (!deleting && displayed.length < target.length) {
       const t = setTimeout(
         () => setDisplayed(target.slice(0, displayed.length + 1)),
@@ -141,12 +136,16 @@ export default function HomePage() {
       return () => clearTimeout(t);
     }
     if (deleting && displayed.length > 0) {
-      const t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 35);
+      const t = setTimeout(() => {
+        if (displayed.length === 1) {
+          setDisplayed("");
+          setDeleting(false);
+          setRoleIdx((i) => (i + 1) % ROLES.length);
+        } else {
+          setDisplayed(displayed.slice(0, -1));
+        }
+      }, 35);
       return () => clearTimeout(t);
-    }
-    if (deleting && displayed.length === 0) {
-      setDeleting(false);
-      setRoleIdx((i) => (i + 1) % roles.length);
     }
   }, [displayed, deleting, roleIdx]);
 
@@ -263,14 +262,14 @@ export default function HomePage() {
 
             <div className="flex items-center gap-4">
               <MagneticBtn
-                href="/site-routes/Projects"
+                href="/projects"
                 className="bg-site-accent text-black hover:bg-white"
               >
                 View Work
                 <ArrowUpRight className="h-4 w-4" />
               </MagneticBtn>
               <MagneticBtn
-                href="/site-routes/Contact"
+                href="/contact"
                 className="border border-white/12 bg-transparent text-white hover:bg-white/6"
               >
                 Contact Me
@@ -373,7 +372,7 @@ export default function HomePage() {
                 >
                   <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl bg-white/6">
                     {skill.svg?.url ? (
-                      <img
+                      <PortfolioImage
                         src={skill.svg.url}
                         alt={skill.title}
                         className="h-8 w-8 object-contain"
@@ -457,7 +456,7 @@ export default function HomePage() {
               </h2>
             </div>
             <Link
-              href="/site-routes/projects"
+              href="/projects"
               data-reveal="right"
               className="hidden items-center gap-2 text-sm font-medium text-zinc-500 transition-colors hover:text-white md:flex"
             >
@@ -477,7 +476,7 @@ export default function HomePage() {
                 {/* Image */}
                 <div className="relative h-52 overflow-hidden bg-white/3">
                   {project.images?.url ? (
-                    <img
+                    <PortfolioImage
                       src={project.images.url}
                       alt={project.title}
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -535,7 +534,7 @@ export default function HomePage() {
                       )}
                     </div>
                     <Link
-                      href={`/site-routes/projects/${project._id}`}
+                      href={`/projects/${project._id}`}
                       className="flex h-8 w-8 items-center justify-center rounded-full border border-white/8 text-zinc-600 transition-all hover:border-site-accent hover:text-site-accent"
                     >
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -548,7 +547,7 @@ export default function HomePage() {
 
           <div className="mt-10 text-center md:hidden">
             <Link
-              href="/site-routes/projects"
+              href="/projects"
               className="inline-flex items-center gap-2 text-sm font-medium text-zinc-400 hover:text-white"
             >
               View all projects <ChevronRight className="h-4 w-4" />
@@ -574,7 +573,7 @@ export default function HomePage() {
               </h2>
             </div>
             <Link
-              href="/site-routes/blogs"
+              href="/blogs"
               data-reveal="right"
               className="hidden items-center gap-2 text-sm font-medium text-zinc-500 hover:text-white md:flex"
             >
@@ -593,7 +592,7 @@ export default function HomePage() {
                 {/* Cover */}
                 <div className="relative h-44 overflow-hidden bg-white/2">
                   {blog.blogImage?.url ? (
-                    <img
+                    <PortfolioImage
                       src={blog.blogImage.url}
                       alt={blog.title}
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -626,7 +625,7 @@ export default function HomePage() {
                     {blog.description}
                   </p>
                   <Link
-                    href={`/site-routes/blogs/${blog._id}`}
+                    href={`/blogs/${blog._id}`}
                     className="mt-4 flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-site-accent transition-colors"
                   >
                     Read more <ArrowUpRight className="h-3 w-3" />
@@ -647,7 +646,7 @@ export default function HomePage() {
           <div data-reveal="left" className="relative">
             {user?.avatar?.url ? (
               <div className="relative overflow-hidden rounded-3xl">
-                <img
+                <PortfolioImage
                   src={user.avatar.url}
                   alt={user.fullName}
                   className="aspect-4/5 w-full object-cover"
@@ -709,7 +708,7 @@ export default function HomePage() {
 
             <div data-reveal className="mt-8 flex items-center gap-4">
               <MagneticBtn
-                href="/site-routes/about"
+                href="/about"
                 className="border border-white/12 bg-transparent text-sm text-white hover:bg-white/6"
               >
                 More About Me <ArrowUpRight className="h-4 w-4" />
@@ -796,7 +795,7 @@ export default function HomePage() {
             data-reveal
             className="font-clash text-[clamp(48px,8vw,100px)] font-bold leading-[0.9] tracking-[-0.04em] text-white"
           >
-            Let's build
+            Let&apos;s build
             <br />
             <span style={{ color: "var(--accent)" }}>something</span>
             <br />
@@ -816,7 +815,7 @@ export default function HomePage() {
             className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
           >
             <MagneticBtn
-              href="/site-routes/Contact"
+              href="/contact"
               className="bg-site-accent text-base text-black hover:bg-white"
             >
               Start a Conversation <ArrowUpRight className="h-5 w-5" />

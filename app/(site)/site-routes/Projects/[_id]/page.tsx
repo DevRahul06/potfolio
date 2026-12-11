@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export default function ProjectDetailPage() {
   if (!project) return (
     <div className="flex min-h-screen flex-col items-center justify-center pt-24 text-center">
       <p className="text-zinc-500">Project not found.</p>
-      <Link href="/site-routes/Projects" className="mt-4 text-sm text-zinc-600 hover:text-white transition-colors">
+      <Link href="/projects" className="mt-4 text-sm text-zinc-600 hover:text-white transition-colors">
         ← Back to projects
       </Link>
     </div>
@@ -32,7 +33,7 @@ export default function ProjectDetailPage() {
       <div className="mx-auto max-w-5xl px-6 py-16 md:px-10">
         {/* Back */}
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4 }}>
-          <Link href="/site-routes/Projects"
+          <Link href="/projects"
             className="mb-10 flex items-center gap-2 text-sm text-zinc-500 hover:text-white transition-colors">
             <ArrowLeft className="h-4 w-4" /> All Projects
           </Link>
@@ -81,7 +82,7 @@ export default function ProjectDetailPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.7 }}
             className="mt-10 overflow-hidden rounded-3xl border border-white/6">
-            <img src={project.images.url} alt={project.title} className="w-full object-cover" />
+            <PortfolioImage src={project.images.url} alt={project.title} className="w-full object-cover" />
           </motion.div>
         )}
 
@@ -109,7 +110,7 @@ export default function ProjectDetailPage() {
 
         {/* Back link */}
         <div className="mt-16 border-t border-white/6 pt-10">
-          <Link href="/site-routes/Projects"
+          <Link href="/projects"
             className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-white transition-colors">
             <ArrowLeft className="h-4 w-4" /> Back to all projects
           </Link>

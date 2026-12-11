@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 
 export function useScrollReveal(options?: { threshold?: number; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  const threshold = options?.threshold ?? 0.15;
 
   useEffect(() => {
     const el = ref.current;
@@ -23,7 +24,7 @@ export function useScrollReveal(options?: { threshold?: number; delay?: number }
           }
         });
       },
-      { threshold: options?.threshold ?? 0.15 }
+      { threshold }
     );
 
     const targets = el.querySelectorAll("[data-reveal]");
@@ -33,7 +34,7 @@ export function useScrollReveal(options?: { threshold?: number; delay?: number }
     observer.observe(el);
 
     return () => observer.disconnect();
-  }, []);
+  }, [threshold]);
 
   return ref;
 }

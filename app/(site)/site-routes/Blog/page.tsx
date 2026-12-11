@@ -1,4 +1,5 @@
 "use client";
+import { PortfolioImage } from "@/components/PortfolioImage";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -93,7 +94,7 @@ export default function BlogsPage() {
                   className="card-shine group mb-8 overflow-hidden rounded-3xl border border-white/6 bg-[#0e0e0e] md:flex">
                   <div className="relative h-64 overflow-hidden bg-white/2 md:h-auto md:w-2/5 shrink-0">
                     {featured.blogImage?.url
-                      ? <img src={featured.blogImage.url} alt={featured.title}
+                      ? <PortfolioImage src={featured.blogImage.url} alt={featured.title}
                           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                       : <div className="flex h-full items-center justify-center">
                           <span className="font-clash text-8xl font-bold text-zinc-800">1</span>
@@ -111,7 +112,7 @@ export default function BlogsPage() {
                     </p>
                     <h2 className="font-clash text-3xl font-bold text-white leading-tight">{featured.title}</h2>
                     <p className="mt-4 text-sm leading-relaxed text-zinc-500 line-clamp-3">{featured.description}</p>
-                    <Link href={`/site-routes/Blog/${featured._id}`}
+                    <Link href={`/blogs/${featured._id}`}
                       className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-site-accent hover:text-white transition-colors">
                       Read Article <ArrowUpRight className="h-4 w-4" />
                     </Link>
@@ -130,7 +131,7 @@ export default function BlogsPage() {
                       className="card-shine group overflow-hidden rounded-3xl border border-white/6 bg-[#0e0e0e]">
                       <div className="relative h-44 overflow-hidden bg-white/2">
                         {blog.blogImage?.url
-                          ? <img src={blog.blogImage.url} alt={blog.title}
+                          ? <PortfolioImage src={blog.blogImage.url} alt={blog.title}
                               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                           : <div className="flex h-full items-center justify-center text-zinc-800">
                               <span className="font-clash text-5xl font-bold">{i + 2}</span>
@@ -149,7 +150,7 @@ export default function BlogsPage() {
                         </p>
                         <h3 className="mt-2 font-clash text-lg font-bold text-white line-clamp-2">{blog.title}</h3>
                         <p className="mt-2 text-xs leading-relaxed text-zinc-600 line-clamp-3">{blog.description}</p>
-                        <Link href={`/site-routes/Blog/${blog._id}`}
+                        <Link href={`/blogs/${blog._id}`}
                           className="mt-4 flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-site-accent transition-colors">
                           Read more <ArrowUpRight className="h-3 w-3" />
                         </Link>
