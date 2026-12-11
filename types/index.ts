@@ -107,6 +107,41 @@ export interface ToolsResponse     { toolsApplications: ToolApplication[] }
 export interface AboutResponse     { about: About }
 export interface UserResponse      { user: User; message?: string }
 
+export interface AnalyticsTrackPayload {
+  path: string;
+  visitorId?: string;
+  referrer?: string;
+}
+
+export interface AnalyticsDailyPoint {
+  date: string;
+  pageViews: number;
+  visitors: number;
+}
+
+export interface AnalyticsPopularPage {
+  path: string;
+  pageViews: number;
+  visitors: number;
+}
+
+export interface AnalyticsReferrer {
+  host: string;
+  pageViews: number;
+}
+
+export interface AnalyticsSummaryResponse {
+  success: boolean;
+  range: number;
+  startDate: string;
+  endDate: string;
+  totalPageViews: number;
+  uniqueVisitors: number;
+  daily: AnalyticsDailyPoint[];
+  popularPages: AnalyticsPopularPage[];
+  referrers: AnalyticsReferrer[];
+}
+
 // ─── Auth ──────────────────────────────────────────────────────────────────
 export interface AuthState {
   user: User | null;

@@ -47,7 +47,7 @@ export function PageLoader({ children }: { children: ReactNode }) {
       </div>
       {visible && (
         <div className="site-loader" role="status" aria-live="polite" aria-label={`Loading portfolio, ${progress}%`}>
-          <div className="site-loader__brand" aria-hidden="true">P<span>.</span></div>
+          <div className="site-loader__brand" aria-hidden="true">R<span>.</span></div>
           <div className="site-loader__counter"><span>LOADING</span><strong>{String(progress).padStart(3, "0")}</strong><span>%</span></div>
           <div className="site-loader__track" aria-hidden="true"><span style={{ width: `${progress}%` }} /></div>
         </div>

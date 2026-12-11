@@ -12,11 +12,12 @@ import { Separator }       from "@/components/ui/separator";
 import {
   LayoutDashboard, FolderKanban, BookOpen, Inbox,
   Lightbulb, Calendar, Wrench, User, Settings,
-  Activity, LogOut, ExternalLink,
+  Activity, LogOut, ExternalLink, ChartNoAxesCombined,
 } from "lucide-react";
 
 const NAV_MAIN = [
   { label: "Overview",    icon: LayoutDashboard, href: "/admin-routes/dashboard",           exact: true },
+  { label: "Analytics",   icon: ChartNoAxesCombined, href: "/admin-routes/dashboard/analytics" },
   { label: "Projects",    icon: FolderKanban,    href: "/admin-routes/dashboard/projects" },
   { label: "Blogs",       icon: BookOpen,        href: "/admin-routes/dashboard/blogs" },
   { label: "Messages",    icon: Inbox,           href: "/admin-routes/dashboard/messages",  badge: true },

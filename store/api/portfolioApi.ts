@@ -29,6 +29,8 @@ import type {
   LoginPayload,
   UpdatePasswordPayload,
   AddTimelinePayload,
+  AnalyticsSummaryResponse,
+  AnalyticsTrackPayload,
 } from "@/types";
 
 export const portfolioApi = createApi({
@@ -80,6 +82,14 @@ export const portfolioApi = createApi({
     getPortfolioUser: builder.query<UserResponse, void>({
       query: () => "/user/me/portfolio",
       providesTags: ["User"],
+    }),
+
+    trackPageView: builder.mutation<{ success: boolean; message: string }, AnalyticsTrackPayload>({
+      query: (body) => ({ url: "/analytics/track", method: "POST", body }),
+    }),
+
+    getAnalyticsSummary: builder.query<AnalyticsSummaryResponse, number>({
+      query: (range) => `/analytics/summary?range=${range}`,
     }),
 
     updateProfile: builder.mutation<UserResponse, FormData>({
@@ -379,6 +389,8 @@ export const {
   useLogoutMutation,
   useGetAuthUserQuery,
   useGetPortfolioUserQuery,
+  useTrackPageViewMutation,
+  useGetAnalyticsSummaryQuery,
   useUpdateProfileMutation,
   useUpdatePasswordMutation,
   useForgotPasswordMutation,
